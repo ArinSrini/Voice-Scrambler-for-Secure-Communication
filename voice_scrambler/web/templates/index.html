@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Scrambler · homomorphically encrypted voice</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header>
+    <p class="eyebrow"><span class="dot"></span>BFV · TenSEAL / Microsoft SEAL · {{ frame }} slots per ciphertext</p>
+    <h1>Voice Scrambler</h1>
+    <p class="lede">Speak, and your voice is encrypted before it leaves the sender. The relay in the middle can
+      still <em>turn the volume up</em>, but it is mathematically unable to listen.</p>
+  </header>
+
+  <main class="pipeline">
+    <section class="panel" id="sender">
+      <div class="head"><span class="idx">01</span><h2>Sender</h2><span class="role">public key</span></div>
+      <canvas id="wave-plain" height="90"></canvas>
+      <div class="actions">
+        <button id="rec" class="primary">● Record</button>
+        <button id="sample">Use sample clip</button>
+        <label class="file">Upload WAV<input id="upload" type="file" accept="audio/*"></label>
+      </div>
+      <audio id="play-plain" controls hidden></audio>
+      <dl id="stats-enc"></dl>
+    </section>
+
+    <div class="arrow" aria-hidden="true"></div>
+
+    <section class="panel" id="relay">
+      <div class="head"><span class="idx">02</span><h2>Untrusted relay</h2><span class="role">public key</span></div>
+      <canvas id="wave-cipher" height="90"></canvas>
+      <pre id="hex" class="hex">waiting for ciphertext…</pre>
+      <div class="actions">
+        <label class="gain">Homomorphic gain
+          <input id="gain" type="range" min="1" max="{{ headroom }}" value="1" disabled>
+          <output id="gain-out">1×</output>
+        </label>
+      </div>
+      <audio id="play-cipher" controls hidden></audio>
+      <dl id="stats-relay"></dl>
+    </section>
+
+    <div class="arrow" aria-hidden="true"></div>
+
+    <section class="panel" id="receiver">
+      <div class="head"><span class="idx">03</span><h2>Receiver</h2><span class="role secret">secret key</span></div>
+      <canvas id="wave-dec" height="90"></canvas>
+      <div class="actions"><button id="decrypt" class="primary" disabled>Decrypt</button></div>
+      <audio id="play-dec" controls hidden></audio>
+      <dl id="stats-dec"></dl>
+    </section>
+  </main>
+
+  <footer>Ciphertexts are 2<sup>13</sup>-slot BFV vectors; sample values stay exact because 16-bit PCM fits
+    inside the 1,032,193 plaintext modulus with {{ headroom }}× headroom.</footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

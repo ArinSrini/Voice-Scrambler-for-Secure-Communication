@@ -6,7 +6,7 @@ Voice is quantised to 16-bit PCM and packed 8,192 samples at a time into BFV cip
 
 ![Sender, untrusted relay and receiver panels of the web demo](docs/demo.png)
 
-## Why homomorphic encryption for voice
+## Why Homomorphic Encryption for Voice
 
 Ordinary end-to-end encryption forces a choice. The relay either sees plaintext and can mix, normalise or route the audio, or it sees opaque bytes and can only forward them. Conference bridges, call centres and voice-AI gateways all sit in that middle position. This project explores the third option: the relay *computes* on audio it cannot read.
 
@@ -19,7 +19,7 @@ flowchart LR
     K -- "secret key" --> B
 ```
 
-## How it works
+## How It Works
 
 | Step | What happens | Where |
 |---|---|---|
@@ -45,7 +45,7 @@ Measured with `python -m benchmarks.throughput`: 10 s of 16 kHz speech, median o
 
 The cost is bandwidth. Each 8,192-sample frame becomes a ~432 KB ciphertext, so the stream grows from 31 KB/s to about 845 KB/s (≈27× expansion).
 
-## Run it
+## Run It
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -57,7 +57,7 @@ python -m benchmarks.throughput
 
 In the demo, press **Use sample clip** (or record your own voice), move the relay's **homomorphic gain** slider, then **Decrypt**. The relay panel plays what a wiretap on the channel would hear: the ciphertext bytes rendered as audio, which is white noise. The tests also check that this noise has no measurable correlation with the voice.
 
-## Repository layout
+## Repository Layout
 
 ```
 voice_scrambler/
@@ -72,7 +72,7 @@ benchmarks/      throughput measurement
 samples/         5 s speech clip (16 kHz, mono)
 ```
 
-## Limitations and next steps
+## Limitations and Next Steps
 
 - **Trust boundaries are simulated.** The web demo runs sender, relay and receiver in one process for convenience. Each role is still given only its own key material: the sender and relay load a context serialized *without* the secret key. A real deployment would put each role on its own machine.
 - **Confidentiality, not authenticity.** BFV hides the audio but does not stop a malicious relay from tampering with or replacing ciphertexts. Signing frames or adding verifiable computation is the next step.
